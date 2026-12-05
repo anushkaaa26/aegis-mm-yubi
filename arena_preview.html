@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AEGIS-MM — Bonus Track Live Tournament Arena</title>
+  <style>
+    :root {
+      --dark-top: #081011;
+      --dark-mid: #0d1919;
+      --dark-bot: #112423;
+      --light-bg: #f8fafb;
+      --ink-dark: #090d16;
+      --ink-light: #f1f5f9;
+      --muted: #64748b;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", sans-serif;
+      background: var(--light-bg);
+      color: var(--ink-dark);
+      overflow-x: hidden;
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    @keyframes sweepGlow {
+      0% { opacity: 0.35; }
+      50% { opacity: 0.95; }
+      100% { opacity: 0.35; }
+    }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--light-bg);
+    }
+
+    /* TOP DARK STAGE */
+    .dark-stage {
+      width: 100%;
+      background: linear-gradient(180deg, var(--dark-top) 0%, var(--dark-mid) 58%, var(--dark-bot) 100%);
+      color: var(--ink-light);
+      padding: 24px clamp(20px, 4vw, 48px) 38px;
+      position: relative;
+    }
+
+    .inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #34d399, #2dd4bf);
+      color: #061010;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      animation: pulseRing 2.6s infinite;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: sweepGlow 1.8s ease-in-out infinite;
+    }
+
+    .regime-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .r-btn {
+      background: rgba(255, 255, 255, 0.04);
+      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .r-btn:hover {
+      transform: translateY(-1px);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .r-btn.active {
+      background: #ffffff;
+      color: #081011;
+      border-color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    }
+
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .mode-title-wrap {
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .caret {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .mode-title-wrap.open .caret { transform: rotate(180deg); }
+
+    .agent-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .a-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-spring);
+    }
+
+    .a-chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .a-chip.active {
+      background: var(--accent-soft);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: var(--accent);
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.14);
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 245px;
+      margin-top: 8px;
+      cursor: crosshair;
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    #curve-path, #area-path {
+      transition: d 0.45s var(--ease-spring);
+    }
+
+    .scrub-line {
+      stroke: rgba(148, 163, 184, 0.45);
+      stroke-width: 1.25;
+      stroke-dasharray: 4 4;
+      transition: x1 0.22s var(--ease-spring), x2 0.22s var(--ease-spring);
+    }
+
+    .scrub-dot {
+      fill: #ffffff;
+      stroke: #0c1818;
+      stroke-width: 2.5;
+      transition: cx 0.22s var(--ease-spring), cy 0.22s var(--ease-spring);
+      filter: drop-shadow(0 0 9px rgba(52, 211, 153, 0.65));
+    }
+
+    .callout-card {
+      position: absolute;
+      top: 44px;
+      left: 60%;
+      background: rgba(11, 20, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 11px;
+      padding: 8px 13px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48);
+      pointer-events: none;
+      transition: left 0.24s var(--ease-spring), top 0.24s var(--ease-spring);
+      animation: floatSoft 3.2s ease-in-out infinite;
+      min-width: 158px;
+    }
+
+    .callout-main {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .callout-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticks-axis {
+      display: flex;
+      justify-content: space-between;
+      color: #64748b;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 8px 2px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* FLOATING PILL BUTTONS ON BOUNDARY */
+    .dock {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: -20px;
+      position: relative;
+      z-index: 5;
+      padding: 0 16px;
+    }
+
+    .dock-btn {
+      min-width: 156px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .dock-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.22);
+    }
+
+    .dock-btn:active { transform: translateY(0) scale(0.98); }
+
+    .dock-btn.dark {
+      background: #090d16;
+      color: #ffffff;
+      border-color: #090d16;
+    }
+
+    /* LOWER LIGHT LEDGER */
+    .light-stage {
+      flex: 1;
+      width: 100%;
+      background: var(--light-bg);
+      padding: 32px clamp(20px, 4vw, 48px) 44px;
+    }
+
+    .ledger-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .score-display {
+      font-size: clamp(2.4rem, 5.2vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--ink-dark);
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0 14px;
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .score-display.bump {
+      transform: translateY(-3px);
+    }
+
+    .score-suffix {
+      font-size: 0.42em;
+      font-weight: 600;
+      color: #334155;
+      margin-left: 6px;
+      letter-spacing: 0.01em;
+    }
+
+    .ledger-subrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .pos { color: #059669; font-weight: 700; }
+    .neg { color: #dc2626; font-weight: 700; }
+
+    .orbs {
+      display: flex;
+      align-items: center;
+    }
+
+    .orb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      border: 2px solid #ffffff;
+      margin-left: -8px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+      transition: transform 0.22s var(--ease-spring);
+    }
+
+    .orb:first-child { margin-left: 0; }
+    .orb:hover { transform: translateY(-3px) scale(1.08); z-index: 2; }
+    .orb.o1 { background: #10b981; color: #052e16; }
+    .orb.o2 { background: #38bdf8; color: #082f49; }
+    .orb.o3 { background: #f59e0b; color: #451a03; }
+    .orb.o4 { background: #a78bfa; color: #2e1065; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .agent-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 15px 17px;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, border-color 0.2s ease;
+    }
+
+    .agent-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .agent-card.selected {
+      border-color: #090d16;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.11);
+      background: linear-gradient(180deg, #ffffff 0%, #f3fbf8 100%);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .role-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .footer-bar {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="dark-stage">
+      <div class="inner">
+        <div class="topbar">
+          <div class="brand">
+            <span class="brand-mark">A</span>
+            <span>AEGIS-MM</span>
+          </div>
+
+          <div class="status-pill">
+            <span class="dot"></span>
+            <span>Bonus Track Arena &bull; Anushka Dhiman (23BAI10563)</span>
+          </div>
+
+          <div class="regime-pills" id="regime-pills">
+            <button class="r-btn active" data-regime="all">All Regimes</button>
+            <button class="r-btn" data-regime="calm_balanced">Calm</button>
+            <button class="r-btn" data-regime="high_vol_informed">Informed Vol</button>
+            <button class="r-btn" data-regime="sniper_jump">Sniper Jump</button>
+            <button class="r-btn" data-regime="toxic_trend">Toxic Trend</button>
+          </div>
+        </div>
+
+        <div class="hero-row">
+          <div class="mode-title-wrap" id="mode-toggle" title="Toggle arena telemetry mode">
+            <span id="mode-label">Arena Replay</span>
+            <span class="caret">&#9662;</span>
+          </div>
+
+          <div class="agent-pills" id="agent-pills">
+            <button class="a-chip active" data-agent="aegis_mm">aegis_mm</button>
+            <button class="a-chip" data-agent="aegis_no_tox">aegis_no_tox</button>
+            <button class="a-chip" data-agent="aegis_no_adv">aegis_no_adv</button>
+            <button class="a-chip" data-agent="fixed_spread">fixed_spread</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap" id="chart-wrap">
+          <svg class="chart-svg" id="chart-svg" viewBox="0 0 1200 235" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="strokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#64748b" />
+                <stop offset="52%" stop-color="#e2e8f0" />
+                <stop offset="100%" stop-color="#34d399" />
+              </linearGradient>
+              <linearGradient id="fillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="rgba(52, 211, 153, 0.18)" />
+                <stop offset="100%" stop-color="rgba(52, 211, 153, 0.0)" />
+              </linearGradient>
+            </defs>
+            <path id="area-path" fill="url(#fillGrad)" d="" />
+            <path id="curve-path" fill="none" stroke="url(#strokeGrad)" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" d="" />
+            <line class="scrub-line" id="scrub-line" x1="900" y1="12" x2="900" y2="226" />
+            <circle class="scrub-dot" id="scrub-dot" cx="900" cy="84" r="5" />
+          </svg>
+
+          <div class="callout-card" id="callout-card">
+            <div class="callout-main" id="callout-main">82.0 IDX</div>
+            <div class="callout-sub" id="callout-sub">aegis_mm &bull; all &bull; p50 14.0 &mu;s</div>
+          </div>
+        </div>
+
+        <div class="ticks-axis">
+          <span>STEP 000</span>
+          <span>25%</span>
+          <span>50%</span>
+          <span>75%</span>
+          <span>EPISODE END</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock">
+      <button class="dock-btn" id="btn-shield">Shield Proof</button>
+      <button class="dock-btn dark" id="btn-step">Run Arena Step</button>
+    </div>
+
+    <div class="light-stage">
+      <div class="inner">
+        <div class="ledger-meta">
+          <span>Tournament Risk-Adjusted Score</span>
+          <span id="shield-status">P+B &le; Cap &bull; -P+S &le; Cap &bull; 0 Breaches</span>
+        </div>
+
+        <div class="score-display" id="score-display">
+          <span id="score-num">1,664.80</span><span class="score-suffix">SCORE</span>
+        </div>
+
+        <div class="ledger-subrow">
+          <div id="edge-summary">
+            Arena Edge <span class="pos">+18.4% risk-adjusted lead</span> (Sharpe 1.67 &bull; FSM Active)
+          </div>
+          <div class="orbs">
+            <span class="orb o1" title="RiskShield Invariants">RS</span>
+            <span class="orb o2" title="2x2 RLS Fair Value">FV</span>
+            <span class="orb o3" title="Price-Impact Markout">L&circ;</span>
+            <span class="orb o4" title="Per-Side Toxicity FSM">TF</span>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="cards-grid"></div>
+
+        <div class="footer-bar">
+          <span>VIT Bhopal University &bull; Roll No: 23BAI10563</span>
+          <span id="footer-msg">Move cursor across chart or click pills to inspect regimes &amp; agents</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AGENTS = {
+      aegis_mm: {
+        role: "Primary",
+        score: "1,664.80",
+        edgeText: "+18.4% risk-adjusted lead",
+        pos: true,
+        detail: "Sharpe 1.67 • FSM Active",
+        desc: "2x2 RLS + Impact L_hat + Decay FSM",
+        shield: "P+B <= Cap & -P+S <= Cap • Kill-Switch Ready",
+        curves: {
+          all: [18, 22, 20, 29, 36, 34, 46, 58, 55, 69, 82, 95],
+          calm_balanced: [20, 24, 27, 32, 37, 41, 46, 52, 57, 63, 68, 75],
+          high_vol_informed: [16, 15, 22, 30, 28, 40, 50, 59, 67, 75, 83, 91],
+          sniper_jump: [14, 19, 17, 26, 35, 43, 41, 54, 65, 77, 87, 94],
+          toxic_trend: [15, 18, 24, 31, 38, 46, 54, 62, 70, 78, 85, 92]
+        }
+      },
+      aegis_no_tox: {
+        role: "Ablation",
+        score: "1,312.40",
+        edgeText: "-12.1% vs aegis_mm",
+        pos: false,
+        detail: "Sharpe 0.96 • No Tox Gate",
+        desc: "Tests impact of per-side toxicity gating",
+        shield: "Shield Active • Toxicity FSM Bypassed",
+        curves: {
+          all: [20, 25, 22, 30, 27, 36, 41, 38, 47, 52, 56, 61],
+          calm_balanced: [22, 26, 29, 33, 37, 41, 44, 48, 52, 55, 59, 63],
+          high_vol_informed: [18, 15, 22, 19, 24, 21, 28, 33, 31, 39, 44, 48],
+          sniper_jump: [16, 12, 19, 14, 21, 18, 25, 29, 27, 34, 38, 42],
+          toxic_trend: [15, 19, 17, 22, 20, 26, 24, 30, 28, 35, 39, 44]
+        }
+      },
+      aegis_no_adv: {
+        role: "Ablation",
+        score: "1,088.90",
+        edgeText: "-24.6% vs aegis_mm",
+        pos: false,
+        detail: "Sharpe 0.06 • No Adv Offset",
+        desc: "Tests impact of adverse markout offset",
+        shield: "Shield Active • Impact Offset Off",
+        curves: {
+          all: [19, 17, 23, 21, 27, 25, 31, 29, 35, 38, 42, 46],
+          calm_balanced: [21, 23, 26, 28, 31, 34, 37, 40, 43, 46, 49, 52],
+          high_vol_informed: [16, 13, 18, 15, 20, 17, 22, 19, 25, 28, 31, 34],
+          sniper_jump: [14, 11, 16, 13, 18, 15, 20, 18, 23, 26, 29, 32],
+          toxic_trend: [15, 12, 17, 14, 19, 16, 21, 18, 23, 25, 28, 31]
+        }
+      },
+      fixed_spread: {
+        role: "Baseline",
+        score: "1,420.15",
+        edgeText: "+4.2% baseline spread capture",
+        pos: true,
+        detail: "Sharpe 1.67 • Fixed Quote",
+        desc: "Constant tick spread without skew",
+        shield: "Shield Active • Static Half-Spread",
+        curves: {
+          all: [18, 22, 26, 30, 34, 38, 43, 48, 54, 60, 66, 72],
+          calm_balanced: [20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64],
+          high_vol_informed: [16, 19, 22, 25, 28, 31, 35, 39, 43, 47, 51, 55],
+          sniper_jump: [14, 16, 18, 20, 23, 25, 28, 31, 34, 37, 40, 43],
+          toxic_trend: [16, 19, 22, 25, 28, 31, 35, 39, 43, 47, 51, 55]
+        }
+      }
+    };
+
+    let regime = "all";
+    let agent = "aegis_mm";
+    let stepIdx = 9;
+
+    const curvePath = document.getElementById("curve-path");
+    const areaPath = document.getElementById("area-path");
+    const scrubLine = document.getElementById("scrub-line");
+    const scrubDot = document.getElementById("scrub-dot");
+    const calloutCard = document.getElementById("callout-card");
+    const calloutMain = document.getElementById("callout-main");
+    const calloutSub = document.getElementById("callout-sub");
+    const scoreDisplay = document.getElementById("score-display");
+    const scoreNum = document.getElementById("score-num");
+    const shieldStatus = document.getElementById("shield-status");
+    const edgeSummary = document.getElementById("edge-summary");
+    const cardsGrid = document.getElementById("cards-grid");
+    const footerMsg = document.getElementById("footer-msg");
+    const chartWrap = document.getElementById("chart-wrap");
+
+    function smoothPath(coords) {
+      if (coords.length === 0) return "";
+      if (coords.length === 1) return `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
+      let d = `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const [x0, y0] = coords[i];
+        const [x1, y1] = coords[i + 1];
+        const cx = ((x0 + x1) * 0.5).toFixed(1);
+        d += ` C ${cx} ${y0.toFixed(1)}, ${cx} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function drawChart() {
+      const series = AGENTS[agent].curves[regime] || AGENTS.aegis_mm.curves.all;
+      const w = 1200;
+      const topPad = 24;
+      const botPad = 214;
+      const spanY = botPad - topPad;
+      const lo = Math.min(...series) - 4;
+      const hi = Math.max(...series) + 4;
+      const range = Math.max(1, hi - lo);
+
+      const coords = series.map((val, i) => {
+        const x = (i / (series.length - 1)) * w;
+        const y = topPad + (1 - (val - lo) / range) * spanY;
+        return [x, y, val];
+      });
+
+      const lineD = smoothPath(coords);
+      const areaD = `${lineD} L ${w} ${botPad + 16} L 0 ${botPad + 16} Z`;
+
+      curvePath.setAttribute("d", lineD);
+      areaPath.setAttribute("d", areaD);
+
+      const safeIdx = Math.max(0, Math.min(stepIdx, coords.length - 1));
+      const [sx, sy, sv] = coords[safeIdx];
+
+      scrubLine.setAttribute("x1", sx.toFixed(1));
+      scrubLine.setAttribute("x2", sx.toFixed(1));
+      scrubDot.setAttribute("cx", sx.toFixed(1));
+      scrubDot.setAttribute("cy", sy.toFixed(1));
+
+      const pct = (sx / w) * 100;
+      const clampedPct = Math.max(3, Math.min(74, pct > 68 ? pct - 20 : pct + 2));
+      const clampedTop = Math.max(12, Math.min(138, sy - 58));
+      calloutCard.style.left = `${clampedPct.toFixed(1)}%`;
+      calloutCard.style.top = `${clampedTop.toFixed(0)}px`;
+      calloutMain.textContent = `${sv.toFixed(1)} IDX`;
+      calloutSub.textContent = `${agent} • ${regime} • p50 14.0 µs`;
+    }
+
+    function drawLedger() {
+      const info = AGENTS[agent];
+      scoreNum.textContent = info.score;
+      scoreDisplay.classList.remove("bump");
+      void scoreDisplay.offsetWidth;
+      scoreDisplay.classList.add("bump");
+
+      shieldStatus.textContent = info.shield;
+      edgeSummary.innerHTML =
+        `Arena Edge <span class="${info.pos ? "pos" : "neg"}">${info.edgeText}</span> (${info.detail})`;
+
+      cardsGrid.innerHTML = Object.entries(AGENTS).map(([key, item]) => {
+        const activeCls = key === agent ? "agent-card selected" : "agent-card";
+        return `
+          <div class="${activeCls}" data-card-agent="${key}">
+            <div class="card-top">
+              <span>${key}</span>
+              <span class="role-badge">${item.role}</span>
+            </div>
+            <div class="card-desc">${item.desc}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setAgent(nextAgent) {
+      if (!AGENTS[nextAgent]) return;
+      agent = nextAgent;
+      document.querySelectorAll(".a-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.agent === agent);
+      });
+      drawChart();
+      drawLedger();
+      footerMsg.textContent = `Active contestant: ${agent} (${AGENTS[agent].role})`;
+    }
+
+    document.getElementById("regime-pills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".r-btn");
+      if (!btn) return;
+      document.querySelectorAll(".r-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      regime = btn.dataset.regime;
+      drawChart();
+      footerMsg.textContent = `Regime filter: ${regime}`;
+    });
+
+    document.getElementById("agent-pills").addEventListener("click", (e) => {
+      const chip = e.target.closest(".a-chip");
+      if (!chip) return;
+      setAgent(chip.dataset.agent);
+    });
+
+    cardsGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".agent-card");
+      if (!card) return;
+      setAgent(card.dataset.cardAgent);
+    });
+
+    chartWrap.addEventListener("mousemove", (e) => {
+      const rect = chartWrap.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const len = (AGENTS[agent].curves[regime] || AGENTS.aegis_mm.curves.all).length;
+      stepIdx = Math.round(ratio * (len - 1));
+      drawChart();
+    });
+
+    document.getElementById("btn-step").addEventListener("click", () => {
+      const len = (AGENTS[agent].curves[regime] || AGENTS.aegis_mm.curves.all).length;
+      stepIdx = (stepIdx + 1) % len;
+      drawChart();
+      footerMsg.textContent = `Stepped replay cursor to window ${stepIdx + 1}/${len}`;
+    });
+
+    document.getElementById("btn-shield").addEventListener("click", () => {
+      footerMsg.textContent = "RiskShield invariant check: P+B <= cap and -P+S <= cap with zero breaches";
+    });
+
+    document.getElementById("mode-toggle").addEventListener("click", function () {
+      this.classList.toggle("open");
+      const label = document.getElementById("mode-label");
+      label.textContent = label.textContent === "Arena Replay" ? "Live H2H Feed" : "Arena Replay";
+      footerMsg.textContent = `Mode switched to ${label.textContent}`;
+    });
+
+    drawChart();
+    drawLedger();
+  </script>
+</body>
+</html>

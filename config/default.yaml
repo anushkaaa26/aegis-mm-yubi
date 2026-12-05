@@ -1,0 +1,66 @@
+sim:
+  tick_size: 1
+  initial_mid_ticks: 10000
+  steps_per_episode: 2000
+  order_latency_steps: 1
+  maker_fee_ticks_per_lot: -0.02
+  taker_fee_ticks_per_lot: 0.10
+  train_seeds: [101, 102, 103, 104, 105]
+  heldout_seeds: [201, 202, 203, 204, 205]
+  quick_seeds: [101, 102, 103]
+  regimes:
+    - calm_balanced
+    - high_vol_informed
+    - sniper_jump
+    - toxic_trend
+
+risk:
+  position_cap_lots: 20
+  order_size_cap_lots: 5
+  max_drawdown_ticks: 600
+  max_orders_per_window: 40
+  rate_window_steps: 10
+  price_band_ticks: 50
+  stale_feed_steps: 15
+  unwind_slice_lots: 2
+
+strategy:
+  base_order_size_lots: 2
+  delta_min_ticks: 1
+  tau_horizon_steps: 2.5
+  markout_horizon_steps: 10
+  vol_prior_ticks: 1.5
+  vol_ewma_alpha: 0.08
+  vol_clip_mult: 3.0
+  vol_clip_floor_ticks: 1.0
+  vol_min_ticks: 0.5
+  vol_max_ticks: 25.0
+  jump_z_threshold: 4.5
+  jump_cooldown_steps: 8
+  rls_forgetting: 0.98
+  rls_init_cov: 0.5
+  rls_beta_clamp: 0.8
+  flow_ewma_alpha: 0.25
+  k_prior: 1.2
+  k_shrinkage_n: 25.0
+  k_min: 0.5
+  k_max: 3.0
+  adverse_prior_ticks: 0.15
+  adverse_ewma_alpha: 0.20
+  adverse_min_ticks: 0.0
+  adverse_max_ticks: 4.0
+  tox_decay_per_step: 0.03
+  tox_cooldown_steps: 6
+  tox_probation_steps: 10
+  tox_probation_size_scale: 0.5
+  tox_probation_spread_add_ticks: 1
+
+presets:
+  risk_adjusted:
+    gamma: 0.020
+    tox_pull_threshold_ticks: 2.5
+    tox_resume_threshold_ticks: 1.2
+  raw_pnl:
+    gamma: 0.010
+    tox_pull_threshold_ticks: 2.6
+    tox_resume_threshold_ticks: 1.3

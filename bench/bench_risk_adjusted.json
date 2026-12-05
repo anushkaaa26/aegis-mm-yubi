@@ -1,0 +1,84 @@
+{
+  "preset": "risk_adjusted",
+  "config_hash": "b9d530ec234d",
+  "python": "3.12.7",
+  "machine": "aarch64",
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    201,
+    202,
+    203,
+    204,
+    205
+  ],
+  "regimes": [
+    "calm_balanced",
+    "high_vol_informed",
+    "sniper_jump",
+    "toxic_trend"
+  ],
+  "steps_per_episode": 2000,
+  "elapsed_s": 94.55,
+  "latency_p50_us": 14.291,
+  "latency_p95_us": 28.0,
+  "latency_p99_us": 34.958,
+  "sample_log_hash": "d46e130a79b8c86ead71cf5c385fbabf2ad57b91bf960a5f14cee3ee061f2bfd",
+  "leaderboard": [
+    {
+      "agent": "aegis_mm",
+      "episodes": 40,
+      "mean_pnl": -156.38750000004455,
+      "ci_lo": -235.41650000004907,
+      "ci_hi": -73.2030000000518,
+      "sharpe": -0.3573623488024576,
+      "max_dd": 793.8600000000093,
+      "max_inv": 20,
+      "mean_inv": 5.1420375,
+      "adverse": 2.825275848559573,
+      "clamp_rate": 0.110025
+    },
+    {
+      "agent": "aegis_no_tox",
+      "episodes": 40,
+      "mean_pnl": 401.31349999988566,
+      "ci_lo": 204.82899999990258,
+      "ci_hi": 584.0974999998568,
+      "sharpe": 0.9630115250380676,
+      "max_dd": 759.6799999999785,
+      "max_inv": 20,
+      "mean_inv": 4.84215,
+      "adverse": 3.1412100896276627,
+      "clamp_rate": 0.0341375
+    },
+    {
+      "agent": "aegis_no_adv",
+      "episodes": 40,
+      "mean_pnl": 107.48499999980717,
+      "ci_lo": -68.86900000011275,
+      "ci_hi": 294.4909999997536,
+      "sharpe": 0.056736470660929884,
+      "max_dd": 925.9799999999974,
+      "max_inv": 20,
+      "mean_inv": 5.427687499999999,
+      "adverse": 2.55201445382462,
+      "clamp_rate": 0.119825
+    },
+    {
+      "agent": "fixed_spread",
+      "episodes": 40,
+      "mean_pnl": 666.3979999997085,
+      "ci_lo": 373.4204999997319,
+      "ci_hi": 1015.2459999996984,
+      "sharpe": 1.667967490864763,
+      "max_dd": 820.0800000001029,
+      "max_inv": 20,
+      "mean_inv": 5.8309375,
+      "adverse": 2.6481564708040546,
+      "clamp_rate": 0.054174999999999994
+    }
+  ]
+}
